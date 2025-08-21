@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Panel - Quantity Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #6dd5ed, #2193b0);
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    #logoutBtn {
+      float: right;
+      background: #dc3545;
+      border: none;
+      padding: 8px 12px;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #logoutBtn:hover {
+      background: #b02a37;
+    }
+
+    .admin-nav {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .admin-nav button {
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      color: #2193b0;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 0 5px;
+    }
+
+    .admin-nav button.active {
+      border-bottom: 3px solid #2193b0;
+      font-weight: bold;
+    }
+
+    .admin-section {
+      display: none;
+    }
+
+    .admin-section.active {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    th {
+      background: #2193b0;
+      color: white;
+      padding: 10px;
+      text-align: center;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+
+    tr:hover {
+      background: #f5f5f5;
+    }
+
+    .action-btn {
+      padding: 5px 10px;
+      margin: 0 3px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .view-btn {
+      background: #2193b0;
+      color: white;
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      color: white;
+    }
+
+    .block-btn {
+      background: #ffc107;
+      color: #212529;
+    }
+
+    .user-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      flex: 1;
+      min-width: 200px;
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .stat-card h3 {
+      margin: 0;
+      color: #2193b0;
+    }
+
+    .stat-card p {
+      font-size: 24px;
+      margin: 10px 0 0;
+      font-weight: bold;
+    }
+
+    .create-user-section .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .create-user-section input {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .create-user-section button {
+      padding: 8px 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <button id="logoutBtn">Logout</button>
+    <h1>Admin Panel - Quantity Tracker</h1>
+
+    <div class="admin-nav">
+      <button class="active" data-section="dashboard">Dashboard</button>
+      <button data-section="users">User Management</button>
+      <button data-section="allData">All Data</button>
+      <button data-section="createUser">Create User</button>
+    </div>
+
+    <section id="dashboard" class="admin-section active">
+      <div class="user-stats">
+        <div class="stat-card">
+          <h3>Total Users</h3>
+          <p id="totalUsers">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Active Users</h3>
+          <p id="activeUsers">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Blocked Users</h3>
+          <p id="blockedUsers">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Total Records</h3>
+          <p id="totalRecords">0</p>
+        </div>
+      </div>
+
+      <h2>Recent Activity</h2>
+      <table id="recentActivityTable">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Action</th>
+            <th>Details</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="users" class="admin-section">
+      <h2>User Management</h2>
+      <table id="userTable">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Status</th>
+            <th>Records Count</th>
+            <th>Last Login</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="allData" class="admin-section">
+      <h2>All User Data</h2>
+      <div style="margin-bottom: 15px;">
+        <select id="userFilter">
+          <option value="all">All Users</option>
+        </select>
+        <button id="applyFilter">Apply Filter</button>
+      </div>
+      <table id="allDataTable">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Brand</th>
+            <th>Quantity</th>
+            <th>Date</th>
+            <th>Person</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="createUser" class="admin-section">
+        <h2>Create New User</h2>
+        <div class="create-user-section">
+            <div class="input-group">
+                <input type="text" id="newUsername" placeholder="Enter Username">
+                <input type="password" id="newPassword" placeholder="Set Password">
+                <button id="createUserBtn">Create User</button>
+            </div>
+            <div class="show-pass">
+                <input type="checkbox" id="showNewPass" style="margin-right: 5px;"> Show Password
+            </div>
+        </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
